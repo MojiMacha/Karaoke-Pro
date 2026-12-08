@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Melody Canvas Studio — ระบบจองห้องคาราโอเกะ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f2ec;
+      --card: rgba(255, 253, 250, 0.90);
+      --card-solid: #fffdfa;
+      --line: #e3d8cc;
+      --text: #2d2638;
+      --mute: #766b85;
+      --pink: #d96b94;
+      --violet: #7b68b8;
+      --peach: #e89b6b;
+      --free: #4fb28d;
+      --warn: #e09f3e;
+      --danger: #d9536f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font: 15px/1.6 'Noto Sans Thai', system-ui, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 10% 12%, rgba(217, 107, 148, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 15%, rgba(123, 104, 184, 0.16), transparent 45%),
+        radial-gradient(circle at 50% 92%, rgba(244, 184, 134, 0.22), transparent 50%);
+      background-attachment: fixed;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Navbar */
+    header.topbar {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 14px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(92, 74, 114, 0.06);
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--violet), var(--pink));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(123, 104, 184, 0.25);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      background: linear-gradient(90deg, var(--violet), var(--pink));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .brand small {
+      display: block;
+      color: var(--mute);
+      font-size: 12px;
+      margin-top: -2px;
+    }
+
+    .role-switcher {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .role-btn {
+      background: #f5efe7;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font: inherit;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: none;
+    }
+
+    .role-btn.active {
+      background: linear-gradient(135deg, var(--violet), var(--pink));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(123, 104, 184, 0.22);
+    }
+
+    /* Typography & Cards */
+    h2 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      background: linear-gradient(90deg, var(--violet), var(--pink));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      color: var(--text);
+    }
+
+    .box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(92, 74, 114, 0.06);
+      backdrop-filter: blur(8px);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+
+    /* Sub-tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: rgba(255, 253, 250, 0.75);
+      border: 1px solid var(--line);
+      color: var(--mute);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font: inherit;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: none;
+    }
+
+    .tab-btn.active {
+      background: var(--card-solid);
+      color: var(--violet);
+      border-color: var(--violet);
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(123, 104, 184, 0.12);
+    }
+
+    /* Form Controls */
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--mute);
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: #fffdfa;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font: inherit;
+      margin-bottom: 10px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--violet);
+      box-shadow: 0 0 0 3px rgba(123, 104, 184, 0.16);
+    }
+
+    button.btn {
+      background: linear-gradient(135deg, var(--violet), var(--pink));
+      color: #fff;
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(123, 104, 184, 0.2);
+      transition: transform 0.15s, opacity 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button.btn:hover { opacity: 0.93; }
+    button.btn:active { transform: scale(0.97); }
+    button.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    button.btn-outline {
+      background: #fffdfa;
+      color: var(--text);
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    button.btn-sm { padding: 6px 12px; font-size: 13px; border-radius: 10px; }
+    button.btn-success { background: var(--free); box-shadow: 0 4px 10px rgba(79, 178, 141, 0.22); }
+    button.btn-warn { background: var(--warn); box-shadow: 0 4px 10px rgba(224, 159, 62, 0.22); }
+    button.btn-danger { background: var(--danger); box-shadow: 0 4px 10px rgba(217, 83, 111, 0.22); }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .b-free { background: rgba(79, 178, 141, 0.16); color: #2b7a5d; }
+    .b-busy { background: rgba(217, 107, 148, 0.16); color: #a83b64; }
+    .b-clean { background: rgba(224, 159, 62, 0.18); color: #9c6718; }
+    .b-fix { background: rgba(217, 83, 111, 0.16); color: #a32c44; }
+    .b-violet { background: rgba(123, 104, 184, 0.16); color: #53428c; }
+
+    /* Room Card */
+    .room-card {
+      background: #fffdfa;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .room-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(92, 74, 114, 0.08);
+    }
+
+    .room-art {
+      height: 92px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .art-S { background: linear-gradient(135deg, #8b7ec8, #d97ca3); }
+    .art-M { background: linear-gradient(135deg, #6b8cce, #75b8a6); }
+    .art-L { background: linear-gradient(135deg, #d97897, #e59e6c); }
+
+    /* Slot Grid */
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+
+    .slot-btn {
+      padding: 9px 6px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: var(--free);
+      color: #fff;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .slot-btn:disabled {
+      background: #e5dfec;
+      color: #9389a3;
+      cursor: not-allowed;
+    }
+
+    .slot-btn.selected {
+      background: #fff;
+      color: var(--pink);
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px rgba(217, 107, 148, 0.25);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fffdfa;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+    }
+
+    th {
+      background: #f7f1e8;
+      color: var(--mute);
+      font-weight: 600;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    /* Stat Cards & Charts */
+    .stat-card {
+      background: #fffdfa;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .stat-val {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--violet);
+      margin: 4px 0;
+    }
+
+    .bar-row {
+      margin-bottom: 10px;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: #efe8de;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--violet), var(--pink));
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 38, 56, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.show { display: flex; }
+
+    .modal-box {
+      background: #fffdfa;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 20px;
+      max-width: 480px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 18px 40px rgba(45, 38, 56, 0.2);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #2d2638;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 14px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: 0.25s ease;
+      z-index: 200;
+    }
+
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    .qr-box {
+      border: 2px dashed var(--violet);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      background: #faf7ff;
+      margin: 10px 0;
+    }
+
+    .qr-pattern {
+      width: 120px;
+      height: 120px;
+      margin: 8px auto;
+      border-radius: 12px;
+      background:
+        repeating-linear-gradient(90deg, #2d2638 0 6px, transparent 6px 12px),
+        repeating-linear-gradient(0deg, #2d2638 0 6px, transparent 6px 12px);
+      opacity: 0.85;
+      border: 6px solid #fff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .text-mute { color: var(--mute); font-size: 13px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Navigation -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">🎨</div>
+        <div>
+          <h1>Melody Canvas Studio</h1>
+          <small>ระบบจองห้องคาราโอเกะ & คาเฟ่ศิลปะ</small>
+        </div>
+      </div>
+
+      <div class="role-switcher">
+        <span class="text-mute">สลับมุมมองบทบาท:</span>
+        <button class="role-btn active" data-role="customer" onclick="switchRole('customer')">🎤 ลูกค้า</button>
+        <button class="role-btn" data-role="staff" onclick="switchRole('staff')">🎧 พนักงาน</button>
+        <button class="role-btn" data-role="admin" onclick="switchRole('admin')">👑 แอดมิน</button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic View -->
+    <main id="app"></main>
+  </div>
+
+  <!-- Modal -->
+  <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box" id="modalContent"></div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ==================== INITIAL DATA & STATE ====================
+    const TODAY = new Date().toISOString().split('T')[0];
+    const HOURS = ['12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00'];
+
+    const defaultState = {
+      currentRole: 'customer',
+      customerTab: 'rooms',
+      staffTab: 'today',
+      adminTab: 'dashboard',
+      currentUser: { id: 'u1', name: 'คุณนฤบดินทร์ (สมาชิก)', phone: '089-123-4567' },
+      users: [
+        { id: 'u1', name: 'คุณนฤบดินทร์ (สมาชิก)', phone: '089-123-4567', password: '123' }
+      ],
+      rooms: [
+        { id: 'r1', name: 'Pastel Solo S1', size: 'S', capacity: '1-3 ท่าน', price: 180, status: 'ว่าง', desc: 'ห้องโทนสีน้ำพาสเทล ไมค์คู่ ระบบเสียงใส' },
+        { id: 'r2', name: 'Lavender Duet S2', size: 'S', capacity: '1-3 ท่าน', price: 200, status: 'ใช้งาน', desc: 'ห้องโทนม่วงลาเวนเดอร์ ไฟปรับอารมณ์ได้' },
+        { id: 'r3', name: 'Watercolor M1', size: 'M', capacity: '4-6 ท่าน', price: 320, status: 'ว่าง', desc: 'ห้องขนาดกลาง โซฟานุ่ม จอ 65 นิ้ว 4K' },
+        { id: 'r4', name: 'Terracotta M2', size: 'M', capacity: '4-6 ท่าน', price: 350, status: 'กำลังทำความสะอาด', desc: 'ห้องโทนอบอุ่น พร้อมโต๊ะวางอาหารกว้าง' },
+        { id: 'r5', name: 'Grand Gallery L1', size: 'L', capacity: '7-12 ท่าน', price: 550, status: 'ว่าง', desc: 'ห้องปาร์ตี้ใหญ่ เวทีมินิ ไมค์ลอย 4 ตัว' },
+        { id: 'r6', name: 'Atelier VIP L2', size: 'L', capacity: '8-15 ท่าน', price: 650, status: 'ซ่อม', desc: 'ห้อง VIP เครื่องเสียงสตูดิโอ (กำลังอัปเกรดลำโพง)' }
+      ],
+      menu: [
+        { id: 'm1', name: 'เฟรนช์ฟรายส์ทรัฟเฟิล', category: 'ของทานเล่น', price: 95, available: true },
+        { id: 'm2', name: 'นักเก็ตไก่กรอบ + ซอสชีส', category: 'ของทานเล่น', price: 89, available: true },
+        { id: 'm3', name: 'ปีกไก่ทอดน้ำปลา', category: 'อาหารจานเดียว', price: 120, available: true },
+        { id: 'm4', name: 'ข้าวผัดอเมริกัน', category: 'อาหารจานเดียว', price: 115, available: true },
+        { id: 'm5', name: 'พีชโซดาซากุระ', category: 'เครื่องดื่ม', price: 65, available: true },
+        { id: 'm6', name: 'ชามะนาวน้ำผึ้งป่า', category: 'เครื่องดื่ม', price: 60, available: true },
+        { id: 'm7', name: 'ชุดปาร์ตี้สแน็คคอมโบ', category: 'เซ็ตสุดคุ้ม', price: 249, available: true }
+      ],
+      promos: [
+        { id: 'p1', code: 'ART10', desc: 'ส่วนลด 10% ทุกขนาดห้อง', type: 'percent', value: 10, active: true },
+        { id: 'p2', code: 'SING100', desc: 'ลดทันที 100 บาท เมื่อจองครบ 500 บาท', type: 'fixed', value: 100, active: true }
+      ],
+      staffAccounts: [
+        { id: 's1', name: 'น้องฟ้าใส (ต้อนรับ)', username: 'fasai', role: 'Front Desk & Cashier', active: true },
+        { id: 's2', name: 'พี่ต้นกล้า (ดูแลห้อง & ครัว)', username: 'tonkla', role: 'Room & F&B Service', active: true }
+      ],
+      bookings: [
+        {
+          id: 'BK-1001',
+          userId: 'u1',
+          customerName: 'คุณนฤบดินทร์ (สมาชิก)',
+          phone: '089-123-4567',
+          roomId: 'r2',
+          date: TODAY,
+          slots: ['18:00', '19:00'],
+          roomTotal: 400,
+          discount: 0,
+          depositPaid: 200,
+          paymentStatus: 'มัดจำแล้ว (200฿)',
+          status: 'กำลังใช้งาน',
+          foodOrders: [
+            { id: 'fo1', itemName: 'เฟรนช์ฟรายส์ทรัฟเฟิล', qty: 1, price: 95, status: 'เสิร์ฟแล้ว' },
+            { id: 'fo2', itemName: 'พีชโซดาซากุระ', qty: 2, price: 65, status: 'กำลังเตรียม' }
+          ],
+          review: null
+        },
+        {
+          id: 'BK-1002',
+          userId: 'u1',
+          customerName: 'คุณนฤบดินทร์ (สมาชิก)',
+          phone: '089-123-4567',
+          roomId: 'r3',
+          date: TODAY,
+          slots: ['20:00', '21:00'],
+          roomTotal: 640,
+          discount: 64,
+          depositPaid: 576,
+          paymentStatus: 'ชำระเต็มจำนวน',
+          status: 'ยืนยันแล้ว',
+          foodOrders: [],
+          review: null
+        },
+        {
+          id: 'BK-0998',
+          userId: 'u1',
+          customerName: 'คุณนฤบดินทร์ (สมาชิก)',
+          phone: '089-123-4567',
+          roomId: 'r1',
+          date: '2026-12-05',
+          slots: ['15:00', '16:00'],
+          roomTotal: 360,
+          discount: 0,
+          depositPaid: 360,
+          paymentStatus: 'ชำระเสร็จสิ้น',
+          status: 'เสร็จสิ้น',
+          foodOrders: [{ id: 'fo0', itemName: 'ชามะนาวน้ำผึ้งป่า', qty: 2, price: 60, status: 'เสิร์ฟแล้ว' }],
+          review: { rating: 5, comment: 'ห้องน่ารักมากครับ บรรยากาศสบายตา เสียงไมค์ดีสุดๆ' }
+        }
+      ],
+      selectedDate: TODAY,
+      sizeFilter: 'ALL'
+    };
+
+    let state = JSON.parse(localStorage.getItem('karaoke_studio_v1')) || defaultState;
+
+    function saveState() {
+      localStorage.setItem('karaoke_studio_v1', JSON.stringify(state));
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem('karaoke_studio_v1');
+      state = JSON.parse(JSON.stringify(defaultState));
+      saveState();
+      render();
+      showToast('รีเซ็ตข้อมูลตัวอย่างเรียบร้อยแล้ว');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function openModal(html) {
+      document.getElementById('modalContent').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.add('show');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('show');
+    }
+
+    function switchRole(role) {
+      state.currentRole = role;
+      document.querySelectorAll('.role-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.role === role);
+      });
+      saveState();
+      render();
+    }
+
+    function getRoom(id) {
+      return state.rooms.find(r => r.id === id) || { name: 'ไม่พบห้อง', size: '-', price: 0, status: '-' };
+    }
+
+    function getStatusBadge(status) {
+      const map = {
+        'ว่าง': 'b-free',
+        'ยืนยันแล้ว': 'b-violet',
+        'ใช้งาน': 'b-busy',
+        'กำลังใช้งาน': 'b-busy',
+        'กำลังทำความสะอาด': 'b-clean',
+        'ซ่อม': 'b-fix',
+        'ยกเลิก': 'b-fix',
+        'เสร็จสิ้น': 'b-free'
+      };
+      return `<span class="badge ${map[status] || 'b-violet'}">${status}</span>`;
+    }
+
+    function isSlotBooked(roomId, date, slot, ignoreBookingId = null) {
+      return state.bookings.some(b =>
+        b.id !== ignoreBookingId &&
+        b.roomId === roomId &&
+        b.date === date &&
+        b.status !== 'ยกเลิก' &&
+        b.slots.includes(slot)
+      );
+    }
+
+    // ==================== MAIN RENDER ROUTER ====================
+    function render() {
+      const app = document.getElementById('app');
+      if (state.currentRole === 'customer') renderCustomer(app);
+      else if (state.currentRole === 'staff') renderStaff(app);
+      else renderAdmin(app);
+    }
+
+    // ==================== 1. CUSTOMER VIEW ====================
+    function renderCustomer(app) {
+      const user = state.currentUser;
+      const myBookings = state.bookings.filter(b => !user || b.userId === user.id || b.customerName === user.name);
+      const activeBooking = myBookings.find(b => b.status === 'กำลังใช้งาน');
+
+      app.innerHTML = `
+        <div class="box flex-between">
+          <div>
+            ${user
+              ? `<strong>สวัสดี, ${user.name}</strong> <span class="text-mute">(${user.phone})</span>`
+              : `<strong>ยังไม่ได้เข้าสู่ระบบ</strong> <span class="text-mute">เข้าสู่ระบบเพื่อจองห้องและสะสมประวัติ</span>`
+            }
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            ${user
+              ? `<button class="btn btn-outline btn-sm" onclick="logoutCustomer()">ออกจากระบบ</button>`
+              : `<button class="btn btn-sm" onclick="openAuthModal()">เข้าสู่ระบบ / สมัครสมาชิก</button>`
+            }
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn ${state.customerTab === 'rooms' ? 'active' : ''}" onclick="setCustomerTab('rooms')">🎶 ดูห้องว่าง & จองห้อง</button>
+          <button class="tab-btn ${state.customerTab === 'bookings' ? 'active' : ''}" onclick="setCustomerTab('bookings')">📅 การจอง & รีวิวของฉัน (${myBookings.length})</button>
+          <button class="tab-btn ${state.customerTab === 'food' ? 'active' : ''}" onclick="setCustomerTab('food')">🍹 สั่งอาหารเข้าห้อง ${activeBooking ? '🔴' : ''}</button>
+        </div>
+
+        <div id="customerBody"></div>
+      `;
+
+      const body = document.getElementById('customerBody');
+      if (state.customerTab === 'rooms') renderCustomerRooms(body);
+      else if (state.customerTab === 'bookings') renderCustomerBookings(body, myBookings);
+      else renderCustomerFood(body, activeBooking);
+    }
+
+    function setCustomerTab(tab) {
+      state.customerTab = tab;
+      saveState();
+      render();
+    }
+
+    function openAuthModal() {
+      openModal(`
+        <h3>เข้าสู่ระบบ / สมัครสมาชิก</h3>
+        <p class="text-mute">กรอกข้อมูลเพื่อใช้งานระบบจองห้องคาราโอเกะ</p>
+        <label>ชื่อ-นามสกุล หรือชื่อเล่น</label>
+        <input id="authName" placeholder="เช่น คุณพิมพ์ชนก" value="คุณนฤบดินทร์ (สมาชิก)">
+        <label>เบอร์โทรศัพท์</label>
+        <input id="authPhone" placeholder="08X-XXX-XXXX" value="089-123-4567">
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:8px;">
+          <button class="btn btn-outline" onclick="closeModal()">ยกเลิก</button>
+          <button class="btn" onclick="submitAuth()">ยืนยันเข้าสู่ระบบ</button>
+        </div>
+      `);
+    }
+
+    function submitAuth() {
+      const name = document.getElementById('authName').value.trim();
+      const phone = document.getElementById('authPhone').value.trim();
+      if (!name || !phone) return showToast('กรุณากรอกชื่อและเบอร์โทร');
+      let user = state.users.find(u => u.phone === phone);
+      if (!user) {
+        user = { id: 'u' + Date.now(), name, phone };
+        state.users.push(user);
+      } else {
+        user.name = name;
+      }
+      state.currentUser = user;
+      saveState();
+      closeModal();
+      render();
+      showToast(`ยินดีต้อนรับ ${user.name}`);
+    }
+
+    function logoutCustomer() {
+      state.currentUser = null;
+      saveState();
+      render();
+      showToast('ออกจากระบบแล้ว');
+    }
+
+    function renderCustomerRooms(container) {
+      const filtered = state.rooms.filter(r => state.sizeFilter === 'ALL' || r.size === state.sizeFilter);
+
+      container.innerHTML = `
+        <div class="box">
+          <div class="flex-between">
+            <div>
+              <h2>เลือกห้องที่ใช่สำหรับสไตล์คุณ</h2>
+              <p class="text-mute" style="margin:0;">เลือกวันที่และขนาดห้อง เพื่อตรวจสอบช่วงเวลาว่างแบบเรียลไทม์</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:end;">
+              <div>
+                <label>วันที่ต้องการจอง</label>
+                <input type="date" style="margin:0;" value="${state.selectedDate}" onchange="state.selectedDate=this.value; saveState(); render();">
+              </div>
+              <div>
+                <label>ขนาดห้อง</label>
+                <select style="margin:0;" onchange="state.sizeFilter=this.value; saveState(); render();">
+                  <option value="ALL" ${state.sizeFilter === 'ALL' ? 'selected' : ''}>ทุกขนาด (S / M / L)</option>
+                  <option value="S" ${state.sizeFilter === 'S' ? 'selected' : ''}>Size S (1-3 ท่าน)</option>
+                  <option value="M" ${state.sizeFilter === 'M' ? 'selected' : ''}>Size M (4-6 ท่าน)</option>
+                  <option value="L" ${state.sizeFilter === 'L' ? 'selected' : ''}>Size L (7-15 ท่าน)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          ${filtered.map(room => {
+            const bookedCount = HOURS.filter(h => isSlotBooked(room.id, state.selectedDate, h)).length;
+            const freeCount = HOURS.length - bookedCount;
+            const isBroken = room.status === 'ซ่อม';
+            return `
+              <div class="room-card">
+                <div>
+                  <div class="room-art art-${room.size}">
+                    <div class="flex-between">
+                      <span class="badge" style="background:rgba(255,255,255,0.25); color:#fff;">Size ${room.size} • ${room.capacity}</span>
+                      <span style="font-weight:700;">฿${room.price}/ชม.</span>
+                    </div>
+                    <strong style="font-size:17px;">${room.name}</strong>
+                  </div>
+                  <p class="text-mute" style="margin:0 0 10px;">${room.desc}</p>
+                </div>
+                <div>
+                  <div class="flex-between" style="margin-bottom:10px;">
+                    ${isBroken ? getStatusBadge('ซ่อม') : `<span class="badge b-free">ว่าง ${freeCount} ช่วงเวลา</span>`}
+                    <span class="text-mute">วันที่ ${state.selectedDate}</span>
+                  </div>
+                  <button class="btn" style="width:100%;" ${isBroken ? 'disabled' : ''} onclick="openBookingModal('${room.id}')">
+                    ${isBroken ? 'ปิดปรับปรุงชั่วคราว' : 'เลือกเวลา & จองห้องนี้'}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    let tempBookingSlots = [];
+    function openBookingModal(roomId) {
+      if (!state.currentUser) {
+        showToast('กรุณาเข้าสู่ระบบก่อนทำการจองห้อง');
+        openAuthModal();
+        return;
+      }
+      tempBookingSlots = [];
+      const room = getRoom(roomId);
+
+      openModal(`
+        <h3>จองห้อง ${room.name} (Size ${room.size})</h3>
+        <p class="text-mute">วันที่: <strong>${state.selectedDate}</strong> • ราคา <strong>฿${room.price}/ชั่วโมง</strong></p>
+
+        <label>เลือกช่วงเวลา (คลิกเลือกได้หลายชั่วโมง)</label>
+        <div class="slot-grid" id="modalSlotGrid">
+          ${HOURS.map(h => {
+            const busy = isSlotBooked(room.id, state.selectedDate, h);
+            return `<button type="button" class="slot-btn" ${busy ? 'disabled' : ''} onclick="toggleBookingSlot(this, '${h}', ${room.price})">${h}</button>`;
+          }).join('')}
+        </div>
+
+        <label>โค้ดส่วนลด (โปรโมชั่นแนะนำ: ART10, SING100)</label>
+        <div style="display:flex; gap:8px;">
+          <input id="promoInput" placeholder="กรอกโค้ดส่วนลด" style="margin:0;">
+          <button type="button" class="btn btn-outline" onclick="updateBookingSummary(${room.price})">ใช้โค้ด</button>
+        </div>
+
+        <label style="margin-top:10px;">รูปแบบการชำระเงิน</label>
+        <select id="payType" onchange="updateBookingSummary(${room.price})">
+          <option value="deposit">ชำระเงินมัดจำ 50% (ส่วนที่เหลือชำระหน้าเคาน์เตอร์)</option>
+          <option value="full">ชำระเต็มจำนวน 100%</option>
+        </select>
+
+        <div id="bookingSummaryBox" class="box" style="background:#faf6f0; margin:10px 0;">
+          <span class="text-mute">กรุณาเลือกช่วงเวลาอย่างน้อย 1 ชั่วโมง</span>
+        </div>
+
+        <div class="qr-box">
+          <strong>สแกน QR PromptPay เพื่อยืนยันการจอง</strong>
+          <div class="qr-pattern"></div>
+          <small class="text-mute">Melody Canvas Studio Co., Ltd.</small>
+        </div>
+
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button class="btn btn-outline" onclick="closeModal()">ยกเลิก</button>
+          <button class="btn" onclick="confirmBooking('${room.id}')">ยืนยันชำระเงิน & จองห้อง</button>
+        </div>
+      `);
+    }
+
+    function toggleBookingSlot(btn, hour, price) {
+      if (tempBookingSlots.includes(hour)) {
+        tempBookingSlots = tempBookingSlots.filter(s => s !== hour);
+        btn.classList.remove('selected');
+      } else {
+        tempBookingSlots.push(hour);
+        tempBookingSlots.sort();
+        btn.classList.add('selected');
+      }
+      updateBookingSummary(price);
+    }
+
+    function calcBookingPrice(roomPrice) {
+      const subtotal = tempBookingSlots.length * roomPrice;
+      const code = (document.getElementById('promoInput')?.value || '').trim().toUpperCase();
+      const promo = state.promos.find(p => p.code === code && p.active);
+      let discount = 0;
+      if (promo && subtotal > 0) {
+        if (promo.type === 'percent') discount = Math.round(subtotal * (promo.value / 100));
+        else if (subtotal >= 500) discount = promo.value;
+      }
+      const net = Math.max(0, subtotal - discount);
+      const payType = document.getElementById('payType')?.value || 'deposit';
+      const payNow = payType === 'deposit' ? Math.ceil(net * 0.5) : net;
+      return { subtotal, discount, net, payNow, payType, promo };
+    }
+
+    function updateBookingSummary(roomPrice) {
+      const box = document.getElementById('bookingSummaryBox');
+      if (!tempBookingSlots.length) {
+        box.innerHTML = `<span class="text-mute">กรุณาเลือกช่วงเวลาอย่างน้อย 1 ชั่วโมง</span>`;
+        return;
+      }
+      const { subtotal, discount, net, payNow, promo } = calcBookingPrice(roomPrice);
+      box.innerHTML = `
+        <div class="flex-between"><span>ช่วงเวลา (${tempBookingSlots.length} ชม.):</span><strong>${tempBookingSlots.join(', ')}</strong></div>
+        <div class="flex-between"><span>ค่าห้องรวม:</span><span>฿${subtotal}</span></div>
+        ${discount > 0 ? `<div class="flex-between" style="color:var(--free);"><span>ส่วนลด (${promo.code}):</span><span>-฿${discount}</span></div>` : ''}
+        <div class="flex-between"><span>ยอดสุทธิ:</span><strong>฿${net}</strong></div>
+        <div class="flex-between" style="color:var(--violet); font-size:16px; margin-top:4px; border-top:1px dashed var(--line); padding-top:4px;">
+          <span>ยอดชำระตอนนี้:</span><strong>฿${payNow}</strong>
+        </div>
+      `;
+    }
+
+    function confirmBooking(roomId) {
+      if (!tempBookingSlots.length) return showToast('กรุณาเลือกช่วงเวลาก่อนจอง');
+      const room = getRoom(roomId);
+      const { subtotal, discount, net, payNow, payType } = calcBookingPrice(room.price);
+
+      const newBooking = {
+        id: 'BK-' + Math.floor(1000 + Math.random() * 9000),
+        userId: state.currentUser.id,
+        customerName: state.currentUser.name,
+        phone: state.currentUser.phone,
+        roomId: room.id,
+        date: state.selectedDate,
+        slots: [...tempBookingSlots],
+        roomTotal: subtotal,
+        discount,
+        depositPaid: payNow,
+        paymentStatus: payType === 'deposit' ? `มัดจำแล้ว (${payNow}฿)` : 'ชำระเต็มจำนวน',
+        status: 'ยืนยันแล้ว',
+        foodOrders: [],
+        review: null
+      };
+
+      state.bookings.unshift(newBooking);
+      saveState();
+      closeModal();
+      state.customerTab = 'bookings';
+      render();
+      showToast(`จองห้อง ${room.name} สำเร็จ! รหัส ${newBooking.id}`);
+    }
+
+    function renderCustomerBookings(container, myBookings) {
+      if (!myBookings.length) {
+        container.innerHTML = `<div class="box"><p class="text-mute">ยังไม่มีประวัติการจองห้อง</p></div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="grid-2">
+          ${myBookings.map(b => {
+            const room = getRoom(b.roomId);
+            const canEdit = b.status === 'ยืนยันแล้ว';
+            const canReview = b.status === 'เสร็จสิ้น' && !b.review;
+            return `
+              <div class="box">
+                <div class="flex-between">
+                  <strong>${b.id} • ${room.name}</strong>
+                  ${getStatusBadge(b.status)}
+                </div>
+                <p class="text-mute" style="margin:6px 0;">
+                  วันที่: <strong>${b.date}</strong> | เวลา: <strong>${b.slots.join(', ')}</strong><br>
+                  ยอดสุทธิ: ฿${b.roomTotal - b.discount} (${b.paymentStatus})
+                </p>
+                ${b.review ? `
+                  <div style="background:#faf6f0; padding:10px; border-radius:12px; font-size:13px; margin-top:8px;">
+                    <strong>รีวิวของคุณ:</strong> ${'⭐'.repeat(b.review.rating)} — "${b.review.comment}"
+                  </div>
+                ` : ''}
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+                  ${canEdit ? `
+                    <button class="btn btn-outline btn-sm" onclick="openRescheduleModal('${b.id}')">เลื่อนวัน/เวลา</button>
+                    <button class="btn btn-danger btn-sm" onclick="cancelBooking('${b.id}')">ยกเลิกการจอง</button>
+                  ` : ''}
+                  ${canReview ? `
+                    <button class="btn btn-sm" onclick="openReviewModal('${b.id}')">⭐ เขียนรีวิวห้อง</button>
+                  ` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function cancelBooking(bookingId) {
+      const b = state.bookings.find(x => x.id === bookingId);
+      if (!b) return;
+      b.status = 'ยกเลิก';
+      saveState();
+      render();
+      showToast(`ยกเลิกรายการ ${bookingId} เรียบร้อยแล้ว`);
+    }
+
+    let rescheduleSlots = [];
+    function openRescheduleModal(bookingId) {
+      const b = state.bookings.find(x => x.id === bookingId);
+      const room = getRoom(b.roomId);
+      rescheduleSlots = [...b.slots];
+
+      openModal(`
+        <h3>เลื่อนวัน/เวลาการจอง (${b.id})</h3>
+        <p class="text-mute">ห้อง: <strong>${room.name}</strong> (จำนวน ${b.slots.length} ชั่วโมงเดิม)</p>
+        <label>เลือกวันที่ใหม่</label>
+        <input type="date" id="resDate" value="${b.date}" onchange="refreshRescheduleSlots('${b.id}')">
+        <label>เลือกช่วงเวลาใหม่ (${b.slots.length} ช่อง)</label>
+        <div class="slot-grid" id="resSlotGrid"></div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px;">
+          <button class="btn btn-outline" onclick="closeModal()">ปิด</button>
+          <button class="btn" onclick="saveReschedule('${b.id}')">บันทึกการเลื่อนจอง</button>
+        </div>
+      `);
+      refreshRescheduleSlots(bookingId);
+    }
+
+    function refreshRescheduleSlots(bookingId) {
+      const b = state.bookings.find(x => x.id === bookingId);
+      const newDate = document.getElementById('resDate').value;
+      const grid = document.getElementById('resSlotGrid');
+      grid.innerHTML = HOURS.map(h => {
+        const busy = isSlotBooked(b.roomId, newDate, h, b.id);
+        const sel = rescheduleSlots.includes(h);
+        return `<button type="button" class="slot-btn ${sel ? 'selected' : ''}" ${busy ? 'disabled' : ''} onclick="toggleResSlot('${h}', '${b.id}')">${h}</button>`;
+      }).join('');
+    }
+
+    function toggleResSlot(hour, bookingId) {
+      if (rescheduleSlots.includes(hour)) rescheduleSlots = rescheduleSlots.filter(x => x !== hour);
+      else rescheduleSlots.push(hour);
+      rescheduleSlots.sort();
+      refreshRescheduleSlots(bookingId);
+    }
+
+    function saveReschedule(bookingId) {
+      if (!rescheduleSlots.length) return showToast('กรุณาเลือกช่วงเวลาอย่างน้อย 1 ชั่วโมง');
+      const b = state.bookings.find(x => x.id === bookingId);
+      const room = getRoom(b.roomId);
+      b.date = document.getElementById('resDate').value;
+      b.slots = [...rescheduleSlots];
+      b.roomTotal = b.slots.length * room.price;
+      saveState();
+      closeModal();
+      render();
+      showToast('เลื่อนวันและเวลาจองสำเร็จ');
+    }
+
+    function openReviewModal(bookingId) {
+      openModal(`
+        <h3>ให้คะแนนความประทับใจ (${bookingId})</h3>
+        <label>คะแนนความพึงพอใจ (1 - 5 ดาว)</label>
+        <select id="revRating">
+          <option value="5">⭐⭐⭐⭐⭐ (5 - ดีเยี่ยม ประทับใจมาก)</option>
+          <option value="4">⭐⭐⭐⭐ (4 - ดี บรรยากาศสบาย)</option>
+          <option value="3">⭐⭐⭐ (3 - ปานกลาง)</option>
+          <option value="2">⭐⭐ (2 - ควรปรับปรุง)</option>
+          <option value="1">⭐ (1 - ไม่พึงพอใจ)</option>
+        </select>
+        <label>ความคิดเห็นเพิ่มเติม</label>
+        <textarea id="revComment" rows="3" placeholder="เล่าประสบการณ์ร้องเพลง อาหาร หรือบรรยากาศห้อง..."></textarea>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button class="btn btn-outline" onclick="closeModal()">ยกเลิก</button>
+          <button class="btn" onclick="submitReview('${bookingId}')">ส่งรีวิว</button>
+        </div>
+      `);
+    }
+
+    function submitReview(bookingId) {
+      const b = state.bookings.find(x => x.id === bookingId);
+      b.review = {
+        rating: Number(document.getElementById('revRating').value),
+        comment: document.getElementById('revComment').value.trim() || 'บริการดีเยี่ยมครับ'
+      };
+      saveState();
+      closeModal();
+      render();
+      showToast('ขอบคุณสำหรับรีวิวครับ!');
+    }
+
+    function renderCustomerFood(container, activeBooking) {
+      if (!activeBooking) {
+        container.innerHTML = `
+          <div class="box">
+            <h3>สั่งอาหารและเครื่องดื่มระหว่างใช้ห้อง</h3>
+            <p class="text-mute">ขณะนี้คุณยังไม่มีห้องที่กำลังเช็คอินใช้งาน (หากต้องการทดสอบ สามารถไปที่แท็บ <strong>พนักงาน</strong> เพื่อกดเช็คอินให้ห้อง หรือใช้ห้องที่กำลังใช้งานอยู่ได้ทันที)</p>
+          </div>
+        `;
+        return;
+      }
+
+      const room = getRoom(activeBooking.roomId);
+      const foodTotal = activeBooking.foodOrders.reduce((s, o) => s + o.price * o.qty, 0);
+
+      container.innerHTML = `
+        <div class="box flex-between">
+          <div>
+            <h3>กำลังใช้บริการ: ${room.name} (${activeBooking.id})</h3>
+            <span class="text-mute">เลือกเมนูด้านล่างเพื่อสั่งตรงเข้าห้อง ค่าอาหารจะรวมในบิลตอนเช็คเอาต์</span>
+          </div>
+          <div style="text-align:right;">
+            <span class="text-mute">ยอดอาหารสะสม</span>
+            <div style="font-size:20px; font-weight:700; color:var(--violet);">฿${foodTotal}</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="box">
+            <h3>เมนูอาหารและเครื่องดื่ม</h3>
+            ${state.menu.filter(m => m.available).map(item => `
+              <div class="flex-between" style="padding:10px 0; border-bottom:1px solid var(--line);">
+                <div>
+                  <strong>${item.name}</strong>
+                  <div class="text-mute">${item.category} • ฿${item.price}</div>
+                </div>
+                <button class="btn btn-sm" onclick="orderFoodToRoom('${activeBooking.id}', '${item.id}')">+ สั่งเข้าห้อง</button>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="box">
+            <h3>รายการที่สั่งแล้วในห้องนี้</h3>
+            ${activeBooking.foodOrders.length ? activeBooking.foodOrders.map(o => `
+              <div class="flex-between" style="padding:10px 0; border-bottom:1px solid var(--line);">
+                <div>
+                  <strong>${o.itemName}</strong> x${o.qty}
+                  <div class="text-mute">฿${o.price * o.qty}</div>
+                </div>
+                <span class="badge ${o.status === 'เสิร์ฟแล้ว' ? 'b-free' : 'b-clean'}">${o.status}</span>
+              </div>
+            `).join('') : `<p class="text-mute">ยังไม่มีรายการอาหารที่สั่ง</p>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function orderFoodToRoom(bookingId, menuId) {
+      const b = state.bookings.find(x => x.id === bookingId);
+      const item = state.menu.find(m => m.id === menuId);
+      if (!b || !item) return;
+
+      const existing = b.foodOrders.find(o => o.itemName === item.name && o.status === 'กำลังเตรียม');
+      if (existing) existing.qty += 1;
+      else {
+        b.foodOrders.push({
+          id: 'fo' + Date.now(),
+          itemName: item.name,
+          qty: 1,
+          price: item.price,
+          status: 'กำลังเตรียม'
+        });
+      }
+      saveState();
+      render();
+      showToast(`สั่ง "${item.name}" เข้าห้องเรียบร้อย`);
+    }
+
+    // ==================== 2. STAFF VIEW ====================
+    function renderStaff(app) {
+      const todayBookings = state.bookings.filter(b => b.date === TODAY && b.status !== 'ยกเลิก');
+      const activeSessions = state.bookings.filter(b => b.status === 'กำลังใช้งาน');
+
+      app.innerHTML = `
+        <div class="tabs">
+          <button class="tab-btn ${state.staffTab === 'today' ? 'active' : ''}" onclick="setStaffTab('today')">📋 ตารางจองวันนี้ & เช็คอิน (${todayBookings.length})</button>
+          <button class="tab-btn ${state.staffTab === 'active' ? 'active' : ''}" onclick="setStaffTab('active')">🎤 ห้องกำลังใช้งาน & ออเดอร์อาหาร (${activeSessions.length})</button>
+          <button class="tab-btn ${state.staffTab === 'rooms' ? 'active' : ''}" onclick="setStaffTab('rooms')">🚪 สถานะห้อง & จอง Walk-in</button>
+        </div>
+        <div id="staffBody"></div>
+      `;
+
+      const body = document.getElementById('staffBody');
+      if (state.staffTab === 'today') renderStaffToday(body, todayBookings);
+      else if (state.staffTab === 'active') renderStaffActive(body, activeSessions);
+      else renderStaffRoomsWalkin(body);
+    }
+
+    function setStaffTab(tab) {
+      state.staffTab = tab;
+      saveState();
+      render();
+    }
+
+    function renderStaffToday(container, todayBookings) {
+      container.innerHTML = `
+        <div class="box">
+          <div class="flex-between" style="margin-bottom:10px;">
+            <div>
+              <h2>ตารางการจองประจำวันที่ ${TODAY}</h2>
+              <p class="text-mute" style="margin:0;">ตรวจสอบรายการจอง เช็คอินลูกค้าเปิดห้อง หรือจัดการคิว</p>
+            </div>
+            <button class="btn btn-sm" onclick="setStaffTab('rooms')">+ จองให้ลูกค้า Walk-in</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>รหัสจอง</th>
+                  <th>ลูกค้า</th>
+                  <th>ห้อง</th>
+                  <th>ช่วงเวลา</th>
+                  <th>การชำระเงิน</th>
+                  <th>สถานะ</th>
+                  <th>จัดการ</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${todayBookings.length ? todayBookings.map(b => {
+                  const room = getRoom(b.roomId);
+                  return `
+                    <tr>
+                      <td><strong>${b.id}</strong></td>
+                      <td>${b.customerName}<br><small class="text-mute">${b.phone}</small></td>
+                      <td>${room.name} (${room.size})</td>
+                      <td>${b.slots.join(', ')}</td>
+                      <td>${b.paymentStatus}</td>
+                      <td>${getStatusBadge(b.status)}</td>
+                      <td>
+                        ${b.status === 'ยืนยันแล้ว' ? `<button class="btn btn-success btn-sm" onclick="staffCheckIn('${b.id}')">เช็คอิน & เปิดห้อง</button>` : ''}
+                        ${b.status === 'กำลังใช้งาน' ? `<button class="btn btn-outline btn-sm" onclick="setStaffTab('active')">จัดการห้อง/คิดเงิน</button>` : ''}
+                        ${b.status === 'เสร็จสิ้น' ? `<span class="text-mute">เรียบร้อย</span>` : ''}
+                      </td>
+                    </tr>
+                  `;
+                }).join('') : `<tr><td colspan="7" class="text-mute">ไม่มีรายการจองสำหรับวันนี้</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function staffCheckIn(bookingId) {
+      const b = state.bookings.find(x => x.id === bookingId);
+      const room = getRoom(b.roomId);
+      b.status = 'กำลังใช้งาน';
+      room.status = 'ใช้งาน';
+      saveState();
+      render();
+      showToast(`เช็คอิน ${b.customerName} เปิดห้อง ${room.name} แล้ว`);
+    }
+
+    function renderStaffActive(container, activeSessions) {
+      if (!activeSessions.length) {
+        container.innerHTML = `<div class="box"><p class="text-mute">ขณะนี้ไม่มีห้องที่กำลังใช้งาน</p></div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="grid-2">
+          ${activeSessions.map(b => {
+            const room = getRoom(b.roomId);
+            const foodTotal = b.foodOrders.reduce((s, o) => s + o.price * o.qty, 0);
+            const netRoom = b.roomTotal - b.discount;
+            const grandTotal = netRoom + foodTotal;
+            const balanceDue = Math.max(0, grandTotal - b.depositPaid);
+
+            return `
+              <div class="box">
+                <div class="flex-between">
+                  <h3>${room.name} • ${b.customerName}</h3>
+                  ${getStatusBadge('กำลังใช้งาน')}
+                </div>
+                <p class="text-mute" style="margin:4px 0 10px;">
+                  รหัส: ${b.id} | เวลา: <strong>${b.slots.join(', ')}</strong> (${b.slots.length} ชม.)
+                </p>
+
+                <div style="background:#faf6f0; padding:12px; border-radius:14px; margin-bottom:12px;">
+                  <div class="flex-between" style="margin-bottom:6px;">
+                    <strong>ออเดอร์อาหาร/เครื่องดื่ม</strong>
+                    <button class="btn btn-outline btn-sm" onclick="openStaffFoodModal('${b.id}')">+ รับออเดอร์เพิ่ม</button>
+                  </div>
+                  ${b.foodOrders.length ? b.foodOrders.map(o => `
+                    <div class="flex-between" style="font-size:13px; padding:4px 0; border-bottom:1px dashed var(--line);">
+                      <span>${o.itemName} x${o.qty} (฿${o.price * o.qty})</span>
+                      ${o.status === 'กำลังเตรียม'
+                        ? `<button class="btn btn-warn btn-sm" style="padding:2px 8px; font-size:12px;" onclick="serveFood('${b.id}', '${o.id}')">เสิร์ฟแล้ว</button>`
+                        : `<span class="badge b-free">เสิร์ฟแล้ว</span>`
+                      }
+                    </div>
+                  `).join('') : `<span class="text-mute">ยังไม่มีออเดอร์อาหาร</span>`}
+                </div>
+
+                <div style="font-size:14px; margin-bottom:12px;">
+                  <div class="flex-between"><span>ค่าห้องสุทธิ:</span><span>฿${netRoom}</span></div>
+                  <div class="flex-between"><span>ค่าอาหารและเครื่องดื่ม:</span><span>฿${foodTotal}</span></div>
+                  <div class="flex-between"><span>หักมัดจำ/ชำระแล้ว:</span><span>-฿${b.depositPaid}</span></div>
+                  <div class="flex-between" style="font-size:16px; color:var(--violet); font-weight:700; border-top:1px solid var(--line); padding-top:6px; margin-top:4px;">
+                    <span>ยอดต้องชำระตอนเช็คเอาต์:</span><span>฿${balanceDue}</span>
+                  </div>
+                </div>
+
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button class="btn btn-outline btn-sm" onclick="extendHour('${b.id}')">+ ต่อเวลา 1 ชม.</button>
+                  <button class="btn btn-success btn-sm" onclick="checkoutBooking('${b.id}', ${grandTotal})">เช็คเอาต์ & คิดเงิน</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function openStaffFoodModal(bookingId) {
+      openModal(`
+        <h3>รับออเดอร์อาหารเข้าห้อง</h3>
+        <label>เลือกเมนู</label>
+        <select id="staffMenuSel">
+          ${state.menu.filter(m => m.available).map(m => `<option value="${m.id}">${m.name} (฿${m.price})</option>`).join('')}
+        </select>
+        <label>จำนวน</label>
+        <input type="number" id="staffMenuQty" value="1" min="1" max="20">
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button class="btn btn-outline" onclick="closeModal()">ยกเลิก</button>
+          <button class="btn" onclick="submitStaffFood('${bookingId}')">เพิ่มเข้าบิลห้อง</button>
+        </div>
+      `);
+    }
+
+    function submitStaffFood(bookingId) {
+      const menuId = document.getElementById('staffMenuSel').value;
+      const qty = Math.max(1, Number(document.getElementById('staffMenuQty').value));
+      const b = state.bookings.find(x => x.id === bookingId);
+      const item = state.menu.find(m => m.id === menuId);
+      b.foodOrders.push({
+        id: 'fo' + Date.now(),
+        itemName: item.name,
+        qty,
+        price: item.price,
+        status: 'กำลังเตรียม'
+      });
+      saveState();
+      closeModal();
+      render();
+      showToast(`เพิ่ม ${item.name} x${qty} แล้ว`);
+    }
+
+    function serveFood(bookingId, orderId) {
+      const b = state.bookings.find(x => x.id === bookingId);
+      const o = b.foodOrders.find(x => x.id === orderId);
+      if (o) o.status = 'เสิร์ฟแล้ว';
+      saveState();
+      render();
+      showToast('อัปเดตสถานะเสิร์ฟอาหารแล้ว');
+    }
+
+    function extendHour(bookingId) {
+      const b = state.bookings.find(x => x.id === bookingId);
+      const room = getRoom(b.roomId);
+      const lastSlot = b.slots[b.slots.length - 1];
+      const nextIdx = HOURS.indexOf(lastSlot) + 1;
+      const nextSlot = nextIdx < HOURS.length ? HOURS[nextIdx] : '23:00';
+
+      if (nextSlot !== '23:00' && isSlotBooked(b.roomId, b.date, nextSlot, b.id)) {
+        return showToast(`ไม่สามารถต่อเวลาได้ มีคิวจองช่วง ${nextSlot} ต่อแล้ว`);
+      }
+      b.slots.push(nextSlot);
+      b.roomTotal += room.price;
+      saveState();
+      render();
+      showToast(`ต่อเวลาเพิ่ม 1 ชม. (${nextSlot}) เรียบร้อย`);
+    }
+
+    function checkoutBooking(bookingId, grandTotal) {
+      const b = state.bookings.find(x => x.id === bookingId);
+      const room = getRoom(b.roomId);
+      b.status = 'เสร็จสิ้น';
+      b.depositPaid = grandTotal;
+      b.paymentStatus = 'ชำระเสร็จสิ้น';
+      room.status = 'กำลังทำความสะอาด';
+      saveState();
+      render();
+      showToast(`เช็คเอาต์เรียบร้อย ยอดรวม ฿${grandTotal} (ตั้งสถานะห้องเป็นกำลังทำความสะอาด)`);
+    }
+
+    function renderStaffRoomsWalkin(container) {
+      container.innerHTML = `
+        <div class="grid-2">
+          <div class="box">
+            <h3>สถานะห้องทั้งหมด (อัปเดตได้ทันที)</h3>
+            ${state.rooms.map(r => `
+              <div class="flex-between" style="padding:10px 0; border-bottom:1px solid var(--line);">
+                <div>
+                  <strong>${r.name}</strong> <span class="text-mute">(Size ${r.size} • ฿${r.price}/ชม.)</span>
+                  <div>${getStatusBadge(r.status)}</div>
+                </div>
+                <select style="width:auto; margin:0;" onchange="changeRoomStatus('${r.id}', this.value)">
+                  <option value="ว่าง" ${r.status === 'ว่าง' ? 'selected' : ''}>ว่าง</option>
+                  <option value="ใช้งาน" ${r.status === 'ใช้งาน' ? 'selected' : ''}>ใช้งาน</option>
+                  <option value="กำลังทำความสะอาด" ${r.status === 'กำลังทำความสะอาด' ? 'selected' : ''}>กำลังทำความสะอาด</option>
+                  <option value="ซ่อม" ${r.status === 'ซ่อม' ? 'selected' : ''}>ซ่อม</option>
+                </select>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="box">
+            <h3>จอง & เปิดห้องให้ลูกค้า Walk-in</h3>
+            <label>ชื่อลูกค้า Walk-in</label>
+            <input id="wiName" placeholder="เช่น คุณกิตติ (Walk-in)">
+            <label>เบอร์โทรศัพท์</label>
+            <input id="wiPhone" placeholder="08X-XXX-XXXX">
+            <label>เลือกห้องที่ว่าง</label>
+            <select id="wiRoom">
+              ${state.rooms.filter(r => r.status === 'ว่าง').map(r => `<option value="${r.id}">${r.name} (Size ${r.size} - ฿${r.price}/ชม.)</option>`).join('')}
+            </select>
+            <label>ช่วงเวลาเริ่มต้น</label>
+            <select id="wiSlot">
+              ${HOURS.map(h => `<option value="${h}">${h}</option>`).join('')}
+            </select>
+            <label>จำนวนชั่วโมง</label>
+            <input type="number" id="wiHours" value="2" min="1" max="6">
+            <button class="btn" style="width:100%;" onclick="createWalkinBooking()">เปิดห้อง Walk-in ทันที</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function changeRoomStatus(roomId, status) {
+      const r = getRoom(roomId);
+      r.status = status;
+      saveState();
+      render();
+      showToast(`เปลี่ยนสถานะ ${r.name} เป็น "${status}"`);
+    }
+
+    function createWalkinBooking() {
+      const name = document.getElementById('wiName').value.trim() || 'ลูกค้า Walk-in';
+      const phone = document.getElementById('wiPhone').value.trim() || '-';
+      const roomId = document.getElementById('wiRoom').value;
+      const startSlot = document.getElementById('wiSlot').value;
+      const hrs = Math.max(1, Number(document.getElementById('wiHours').value));
+      if (!roomId) return showToast('ไม่มีห้องว่างในขณะนี้');
+
+      const room = getRoom(roomId);
+      const startIdx = HOURS.indexOf(startSlot);
+      const slots = [];
+      for (let i = 0; i < hrs; i++) {
+        slots.push(HOURS[startIdx + i] || `${23 + i}:00`);
+      }
+
+      const bk = {
+        id: 'WK-' + Math.floor(1000 + Math.random() * 9000),
+        userId: 'walkin',
+        customerName: name,
+        phone,
+        roomId,
+        date: TODAY,
+        slots,
+        roomTotal: room.price * slots.length,
+        discount: 0,
+        depositPaid: 0,
+        paymentStatus: 'ชำระตอนเช็คเอาต์',
+        status: 'กำลังใช้งาน',
+        foodOrders: [],
+        review: null
+      };
+
+      room.status = 'ใช้งาน';
+      state.bookings.unshift(bk);
+      saveState();
+      state.staffTab = 'active';
+      render();
+      showToast(`เปิดห้อง ${room.name} ให้ ${name} เรียบร้อย`);
+    }
+
+    // ==================== 3. ADMIN VIEW ====================
+    function renderAdmin(app) {
+      app.innerHTML = `
+        <div class="tabs">
+          <button class="tab-btn ${state.adminTab === 'dashboard' ? 'active' : ''}" onclick="setAdminTab('dashboard')">📊 รายงานรายได้ & สถิติ</button>
+          <button class="tab-btn ${state.adminTab === 'bookings' ? 'active' : ''}" onclick="setAdminTab('bookings')">📅 การจองทั้งหมด</button>
+          <button class="tab-btn ${state.adminTab === 'rooms' ? 'active' : ''}" onclick="setAdminTab('rooms')">🚪 จัดการห้อง & ราคา</button>
+          <button class="tab-btn ${state.adminTab === 'menu' ? 'active' : ''}" onclick="setAdminTab('menu')">🍔 จัดการเมนูอาหาร</button>
+          <button class="tab-btn ${state.adminTab === 'staff' ? 'active' : ''}" onclick="setAdminTab('staff')">👥 พนักงาน & โปรโมชั่น</button>
+        </div>
+        <div id="adminBody"></div>
+      `;
+
+      const body = document.getElementById('adminBody');
+      if (state.adminTab === 'dashboard') renderAdminDashboard(body);
+      else if (state.adminTab === 'bookings') renderAdminBookings(body);
+      else if (state.adminTab === 'rooms') renderAdminRooms(body);
+      else if (state.adminTab === 'menu') renderAdminMenu(body);
+      else renderAdminStaffPromo(body);
+    }
+
+    function setAdminTab(tab) {
+      state.adminTab = tab;
+      saveState();
+      render();
+    }
+
+    function renderAdminDashboard(container) {
+      const validBookings = state.bookings.filter(b => b.status !== 'ยกเลิก');
+      const totalRoomRev = validBookings.reduce((s, b) => s + (b.roomTotal - b.discount), 0);
+      const totalFoodRev = validBookings.reduce((s, b) => s + b.foodOrders.reduce((fs, o) => fs + o.price * o.qty, 0), 0);
+      const totalRev = totalRoomRev + totalFoodRev;
+
+      // Room popularity
+      const roomCounts = {};
+      state.rooms.forEach(r => roomCounts[r.name] = 0);
+      validBookings.forEach(b => {
+        const r = getRoom(b.roomId);
+        roomCounts[r.name] = (roomCounts[r.name] || 0) + b.slots.length;
+      });
+      const maxRoomHrs = Math.max(1, ...Object.values(roomCounts));
+
+      // Peak hours
+      const hourCounts = {};
+      validBookings.forEach(b => b.slots.forEach(h => hourCounts[h] = (hourCounts[h] || 0) + 1));
+      const sortedHours = Object.entries(hourCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const maxHourCnt = Math.max(1, ...sortedHours.map(x => x[1]));
+
+      container.innerHTML = `
+        <div class="grid-4" style="margin-bottom:16px;">
+          <div class="stat-card">
+            <span class="text-mute">รายได้รวมทั้งหมด</span>
+            <div class="stat-val">฿${totalRev.toLocaleString()}</div>
+            <small class="text-mute">ค่าห้อง + อาหารและเครื่องดื่ม</small>
+          </div>
+          <div class="stat-card">
+            <span class="text-mute">รายได้ค่าห้องคาราโอเกะ</span>
+            <div class="stat-val">฿${totalRoomRev.toLocaleString()}</div>
+            <small class="text-mute">จาก ${validBookings.length} รายการจอง</small>
+          </div>
+          <div class="stat-card">
+            <span class="text-mute">รายได้อาหาร & เครื่องดื่ม</span>
+            <div class="stat-val">฿${totalFoodRev.toLocaleString()}</div>
+            <small class="text-mute">ออเดอร์เสิร์ฟเข้าห้อง</small>
+          </div>
+          <div class="stat-card">
+            <span class="text-mute">รีวิวเฉลี่ยจากลูกค้า</span>
+            <div class="stat-val">4.9 ⭐</div>
+            <small class="text-mute">ความพึงพอใจระดับดีเยี่ยม</small>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="box">
+            <h3>🏆 ห้องยอดนิยม (จำนวนชั่วโมงที่ถูกจอง)</h3>
+            ${Object.entries(roomCounts).map(([name, hrs]) => `
+              <div class="bar-row">
+                <div class="bar-label"><span>${name}</span><strong>${hrs} ชม.</strong></div>
+                <div class="bar-track"><div class="bar-fill" style="width:${(hrs / maxRoomHrs) * 100}%"></div></div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="box">
+            <h3>⏰ ช่วงเวลาที่คนจองเยอะที่สุด (Peak Hours)</h3>
+            ${sortedHours.length ? sortedHours.map(([hr, cnt]) => `
+              <div class="bar-row">
+                <div class="bar-label"><span>เวลา ${hr} น.</span><strong>${cnt} คิว</strong></div>
+                <div class="bar-track"><div class="bar-fill" style="width:${(cnt / maxHourCnt) * 100}%"></div></div>
+              </div>
+            `).join('') : `<p class="text-mute">ยังไม่มีข้อมูลสถิติช่วงเวลา</p>`}
+          </div>
+        </div>
+
+        <div class="box flex-between">
+          <span class="text-mute">ต้องการล้างข้อมูลที่ทดสอบและกลับไปใช้ค่าเริ่มต้นของระบบหรือไม่?</span>
+          <button class="btn btn-outline btn-sm" onclick="resetDemoData()">รีเซ็ตข้อมูลตัวอย่าง</button>
+        </div>
+      `;
+    }
+
+    function renderAdminBookings(container) {
+      container.innerHTML = `
+        <div class="box">
+          <h2>รายการจองทั้งหมดในระบบ (${state.bookings.length})</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>รหัส</th>
+                  <th>วันที่</th>
+                  <th>ลูกค้า</th>
+                  <th>ห้อง</th>
+                  <th>เวลา</th>
+                  <th>ยอดสุทธิ</th>
+                  <th>สถานะ (แก้ไขได้)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.bookings.map(b => {
+                  const room = getRoom(b.roomId);
+                  return `
+                    <tr>
+                      <td><strong>${b.id}</strong></td>
+                      <td>${b.date}</td>
+                      <td>${b.customerName}</td>
+                      <td>${room.name}</td>
+                      <td>${b.slots.join(', ')}</td>
+                      <td>฿${b.roomTotal - b.discount}</td>
+                      <td>
+                        <select style="margin:0; padding:6px 10px;" onchange="adminUpdateBookingStatus('${b.id}', this.value)">
+                          ${['ยืนยันแล้ว', 'กำลังใช้งาน', 'เสร็จสิ้น', 'ยกเลิก'].map(st =>
+                            `<option value="${st}" ${b.status === st ? 'selected' : ''}>${st}</option>`
+                          ).join('')}
+                        </select>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function adminUpdateBookingStatus(id, status) {
+      const b = state.bookings.find(x => x.id === id);
+      if (b) b.status = status;
+      saveState();
+      render();
+      showToast(`อัปเดตสถานะ ${id} เป็น "${status}"`);
+    }
+
+    function renderAdminRooms(container) {
+      container.innerHTML = `
+        <div class="grid-2">
+          <div class="box">
+            <h3>เพิ่มห้องคาราโอเกะใหม่</h3>
+            <label>ชื่อห้อง</label>
+            <input id="newRoomName" placeholder="เช่น Sakura Studio S3">
+            <label>ขนาดห้อง</label>
+            <select id="newRoomSize">
+              <option value="S">S (1-3 ท่าน)</option>
+              <option value="M">M (4-6 ท่าน)</option>
+              <option value="L">L (7-15 ท่าน)</option>
+            </select>
+            <label>ราคาต่อชั่วโมง (บาท)</label>
+            <input type="number" id="newRoomPrice" value="250">
+            <label>รายละเอียดจุดเด่นห้อง</label>
+            <input id="newRoomDesc" placeholder="เช่น ไมค์ลอยคู่ จอ 55 นิ้ว">
+            <button class="btn" style="width:100%;" onclick="adminAddRoom()">+ เพิ่มห้องใหม่</button>
+          </div>
+
+          <div class="box">
+            <h3>รายการห้องทั้งหมด (แก้ราคา / ลบห้อง)</h3>
+            ${state.rooms.map(r => `
+              <div class="flex-between" style="padding:10px 0; border-bottom:1px solid var(--line);">
+                <div>
+                  <strong>${r.name}</strong> <span class="badge b-violet">Size ${r.size}</span>
+                  <div class="text-mute">${r.desc}</div>
+                </div>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <input type="number" value="${r.price}" style="width:85px; margin:0; padding:6px 8px;" onchange="adminEditRoomPrice('${r.id}', this.value)">
+                  <button class="btn btn-danger btn-sm" onclick="adminDeleteRoom('${r.id}')">ลบ</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function adminAddRoom() {
+      const name = document.getElementById('newRoomName').value.trim();
+      const size = document.getElementById('newRoomSize').value;
+      const price = Number(document.getElementById('newRoomPrice').value) || 200;
+      const desc = document.getElementById('newRoomDesc').value.trim() || 'ห้องคาราโอเกะมาตรฐาน';
+      if (!name) return showToast('กรุณาระบุชื่อห้อง');
+
+      const capMap = { S: '1-3 ท่าน', M: '4-6 ท่าน', L: '7-15 ท่าน' };
+      state.rooms.push({
+        id: 'r' + Date.now(),
+        name,
+        size,
+        capacity: capMap[size],
+        price,
+        status: 'ว่าง',
+        desc
+      });
+      saveState();
+      render();
+      showToast(`เพิ่มห้อง ${name} เรียบร้อย`);
+    }
+
+    function adminEditRoomPrice(id, val) {
+      const r = getRoom(id);
+      r.price = Math.max(0, Number(val));
+      saveState();
+      showToast(`อัปเดตราคา ${r.name} เป็น ฿${r.price}/ชม.`);
+    }
+
+    function adminDeleteRoom(id) {
+      state.rooms = state.rooms.filter(r => r.id !== id);
+      saveState();
+      render();
+      showToast('ลบห้องเรียบร้อยแล้ว');
+    }
+
+    function renderAdminMenu(container) {
+      container.innerHTML = `
+        <div class="grid-2">
+          <div class="box">
+            <h3>เพิ่มเมนูอาหาร / เครื่องดื่ม</h3>
+            <label>ชื่อเมนู</label>
+            <input id="newMenuName" placeholder="เช่น มัทฉะลาเต้เย็น">
+            <label>หมวดหมู่</label>
+            <select id="newMenuCat">
+              <option value="ของทานเล่น">ของทานเล่น</option>
+              <option value="อาหารจานเดียว">อาหารจานเดียว</option>
+              <option value="เครื่องดื่ม">เครื่องดื่ม</option>
+              <option value="เซ็ตสุดคุ้ม">เซ็ตสุดคุ้ม</option>
+            </select>
+            <label>ราคา (บาท)</label>
+            <input type="number" id="newMenuPrice" value="75">
+            <button class="btn" style="width:100%;" onclick="adminAddMenu()">+ เพิ่มเมนู</button>
+          </div>
+
+          <div class="box">
+            <h3>รายการเมนูทั้งหมด (${state.menu.length})</h3>
+            ${state.menu.map(m => `
+              <div class="flex-between" style="padding:10px 0; border-bottom:1px solid var(--line);">
+                <div>
+                  <strong>${m.name}</strong>
+                  <div class="text-mute">${m.category} • ฿${m.price}</div>
+                </div>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <button class="btn btn-outline btn-sm" onclick="toggleMenuAvail('${m.id}')">${m.available ? '✅ พร้อมขาย' : '❌ หมด'}</button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteMenu('${m.id}')">ลบ</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function adminAddMenu() {
+      const name = document.getElementById('newMenuName').value.trim();
+      const category = document.getElementById('newMenuCat').value;
+      const price = Number(document.getElementById('newMenuPrice').value) || 50;
+      if (!name) return showToast('กรุณากรอกชื่อเมนู');
+      state.menu.push({ id: 'm' + Date.now(), name, category, price, available: true });
+      saveState();
+      render();
+      showToast(`เพิ่มเมนู ${name} แล้ว`);
+    }
+
+    function toggleMenuAvail(id) {
+      const m = state.menu.find(x => x.id === id);
+      if (m) m.available = !m.available;
+      saveState();
+      render();
+    }
+
+    function deleteMenu(id) {
+      state.menu = state.menu.filter(x => x.id !== id);
+      saveState();
+      render();
+      showToast('ลบเมนูแล้ว');
+    }
+
+    function renderAdminStaffPromo(container) {
+      container.innerHTML = `
+        <div class="grid-2">
+          <div class="box">
+            <h3>จัดการบัญชีพนักงานและสิทธิ์</h3>
+            <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+              <input id="stName" placeholder="ชื่อพนักงาน" style="flex:1; min-width:130px; margin:0;">
+              <select id="stRole" style="flex:1; min-width:140px; margin:0;">
+                <option value="Front Desk & Cashier">Front Desk & Cashier</option>
+                <option value="Room & F&B Service">Room & F&B Service</option>
+                <option value="Supervisor">Supervisor</option>
+              </select>
+              <button class="btn btn-sm" onclick="adminAddStaff()">+ เพิ่ม</button>
+            </div>
+            ${state.staffAccounts.map(s => `
+              <div class="flex-between" style="padding:10px 0; border-bottom:1px solid var(--line);">
+                <div>
+                  <strong>${s.name}</strong>
+                  <div class="text-mute">สิทธิ์: ${s.role}</div>
+                </div>
+                <button class="btn btn-sm ${s.active ? 'btn-success' : 'btn-outline'}" onclick="toggleStaffActive('${s.id}')">
+                  ${s.active ? 'เปิดใช้งาน' : 'ระงับสิทธิ์'}
+                </button>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="box">
+            <h3>ตั้งโปรโมชั่น / โค้ดส่วนลด</h3>
+            <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+              <input id="prCode" placeholder="โค้ด (เช่น HAPPY20)" style="width:120px; margin:0;">
+              <select id="prType" style="width:110px; margin:0;">
+                <option value="percent">ลด %</option>
+                <option value="fixed">ลดบาท</option>
+              </select>
+              <input type="number" id="prVal" placeholder="จำนวน" style="width:90px; margin:0;">
+              <button class="btn btn-sm" onclick="adminAddPromo()">+ สร้างโค้ด</button>
+            </div>
+            ${state.promos.map(p => `
+              <div class="flex-between" style="padding:10px 0; border-bottom:1px solid var(--line);">
+                <div>
+                  <strong>${p.code}</strong> <span class="badge b-violet">${p.type === 'percent' ? `ลด ${p.value}%` : `ลด ฿${p.value}`}</span>
+                  <div class="text-mute">${p.desc}</div>
+                </div>
+                <button class="btn btn-sm ${p.active ? 'btn-success' : 'btn-outline'}" onclick="togglePromo('${p.id}')">
+                  ${p.active ? 'ใช้งานอยู่' : 'ปิดใช้งาน'}
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function adminAddStaff() {
+      const name = document.getElementById('stName').value.trim();
+      const role = document.getElementById('stRole').value;
+      if (!name) return showToast('กรุณากรอกชื่อพนักงาน');
+      state.staffAccounts.push({ id: 's' + Date.now(), name, username: 'staff', role, active: true });
+      saveState();
+      render();
+      showToast('เพิ่มบัญชีพนักงานเรียบร้อย');
+    }
+
+    function toggleStaffActive(id) {
+      const s = state.staffAccounts.find(x => x.id === id);
+      if (s) s.active = !s.active;
+      saveState();
+      render();
+    }
+
+    function adminAddPromo() {
+      const code = document.getElementById('prCode').value.trim().toUpperCase();
+      const type = document.getElementById('prType').value;
+      const value = Number(document.getElementById('prVal').value) || 10;
+      if (!code) return showToast('กรุณาระบุชื่อโค้ดส่วนลด');
+      const desc = type === 'percent' ? `ส่วนลด ${value}% ค่าห้อง` : `ส่วนลด ${value} บาท เมื่อจองครบ 500 บาท`;
+      state.promos.push({ id: 'p' + Date.now(), code, desc, type, value, active: true });
+      saveState();
+      render();
+      showToast(`สร้างโค้ด ${code} เรียบร้อย`);
+    }
+
+    function togglePromo(id) {
+      const p = state.promos.find(x => x.id === id);
+      if (p) p.active = !p.active;
+      saveState();
+      render();
+    }
+
+    // Boot
+    render();
+  </script>
+</body>
+</html>
